@@ -1,0 +1,6 @@
+{
+  "name": "Camry AI",
+  "description": "Workspace project management and AI Agent flow dashboard matching Stack AI layout",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
