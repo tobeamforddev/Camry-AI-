@@ -104,6 +104,7 @@ export interface CanvasNode {
   stickyNoteText?: string;
   outputTab?: 'Text' | 'Formatted' | 'Code';
   outputContent?: string;
+  interfaceType?: string;
   inputText?: string;
   filesList?: string[];
   exposedAsInput?: boolean;
@@ -220,6 +221,7 @@ const defaultSampleNodes: CanvasNode[] = [
     tokenMetric: 0,
     outputTab: 'Text',
     outputContent: '',
+    interfaceType: 'Form',
   },
 ];
 
@@ -238,7 +240,7 @@ export const CanvasPage: React.FC<CanvasPageProps> = ({
 }) => {
   const [projectTitle, setProjectTitle] = useState(initialTitle);
   const [isEditingTitle, setIsEditingTitle] = useState(false);
-  const [activeTab, setActiveTab] = useState<'Workflow' | 'Export' | 'Analytics' | 'Manager' | 'Evaluator'>('Workflow');
+  const [activeTab, setActiveTab] = useState<'Workflow' | 'Export' | 'Analytics'>('Workflow');
   const [isLive, setIsLive] = useState(false);
   const [isPublishing, setIsPublishing] = useState(false);
   const [isPublished, setIsPublished] = useState(false);
@@ -728,6 +730,7 @@ export const CanvasPage: React.FC<CanvasPageProps> = ({
       timeMetric: '0.00 sec',
       tokenMetric: 0,
       outputContent: type === 'output' ? 'Workflow output will appear here...' : undefined,
+      interfaceType: type === 'output' ? 'Form' : undefined,
       inputText: type === 'input' ? 'Sample input string...' : undefined,
     };
     const nextNodes = [...nodes, newNode];
@@ -993,7 +996,7 @@ export const CanvasPage: React.FC<CanvasPageProps> = ({
 
         {/* Center: Tabs */}
         <div className="hidden lg:flex items-center bg-gray-100/90 p-0.5 rounded-lg border border-gray-200/60 font-poppins text-xs font-semibold shrink-0">
-          {(['Workflow', 'Export', 'Analytics', 'Manager', 'Evaluator'] as const).map((tab) => {
+          {(['Workflow', 'Export', 'Analytics'] as const).map((tab) => {
             const isActive = activeTab === tab;
             return (
               <button
@@ -1661,10 +1664,6 @@ export const CanvasPage: React.FC<CanvasPageProps> = ({
           <ExportInterfaceView />
         ) : activeTab === 'Analytics' ? (
           <AnalyticsView />
-        ) : activeTab === 'Manager' ? (
-          <ManagerView />
-        ) : activeTab === 'Evaluator' ? (
-          <EvaluatorView />
         ) : (
           <div
             ref={canvasContainerRef}
@@ -2398,7 +2397,7 @@ export const CanvasPage: React.FC<CanvasPageProps> = ({
           };
 
           return (
-            <aside className="w-80 md:w-96 bg-white border-l border-gray-200/90 flex flex-col z-20 shadow-xl animate-in slide-in-from-right duration-200 shrink-0 font-inter">
+            <aside className={`${selectedNode.type === 'output' ? 'w-80 md:w-[460px]' : 'w-80 md:w-96'} bg-white border-l border-gray-200/90 flex flex-col z-20 shadow-xl animate-in slide-in-from-right duration-200 shrink-0 font-inter`}>
               {/* Header */}
               <div className="p-3.5 border-b border-gray-100 flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -2716,6 +2715,153 @@ export const CanvasPage: React.FC<CanvasPageProps> = ({
                         >
                           Upload files
                         </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* If Output Node -> Select an interface type (Matching uploaded screenshot) */}
+                  {selectedNode.type === 'output' && (
+                    <div className="space-y-6 font-sans">
+                      <div className="flex items-center justify-between">
+                        <h3 className="text-base md:text-lg font-bold text-[#0C0A09] font-sans tracking-tight">
+                          Select an interface type
+                        </h3>
+                      </div>
+
+                      {/* USER INTERFACES */}
+                      <div className="space-y-3">
+                        <div className="text-[10px] font-bold text-[#78716C] uppercase tracking-[0.08em] font-sans">
+                          USER INTERFACES
+                        </div>
+                        <div className="grid grid-cols-2 gap-3">
+                          {[
+                            { id: 'Form', label: 'Form', icon: 'ph:file-text' },
+                            { id: 'Chat Assistant', label: 'Chat Assistant', icon: 'ph:chat-teardrop-text' },
+                            { id: 'Website Chatbot', label: 'Website Chatbot', icon: 'ph:globe' },
+                            { id: 'Batch', label: 'Batch', icon: 'ph:database' },
+                          ].map((item) => {
+                            const isSelected = (selectedNode.interfaceType || 'Form') === item.id;
+                            return (
+                              <button
+                                key={item.id}
+                                onClick={() => {
+                                  setNodes((prev) =>
+                                    prev.map((n) =>
+                                      n.id === selectedNode.id ? { ...n, interfaceType: item.id } : n
+                                    )
+                                  );
+                                  triggerToast(`Selected interface type: ${item.label}`);
+                                }}
+                                className={`bg-white border rounded-2xl p-5 flex flex-col items-center justify-center text-center cursor-pointer transition-all hover:shadow-md relative group ${
+                                  isSelected
+                                    ? 'border-2 border-[#0C0A09] shadow-2xs bg-[#FAFAFA]'
+                                    : 'border-[#D6D3D1] hover:border-[#0C0A09]'
+                                }`}
+                              >
+                                <div className="w-14 h-14 rounded-2xl bg-[#F5F5F4] border border-[#E7E5E4] flex items-center justify-center mb-3 group-hover:scale-105 transition-transform shrink-0">
+                                  <Icon icon={item.icon} className="w-7 h-7 text-[#292524]" />
+                                </div>
+                                <span className="font-sans font-bold text-xs md:text-sm text-[#0C0A09] leading-snug">
+                                  {item.label}
+                                </span>
+                                {isSelected && (
+                                  <span className="absolute top-2.5 right-2.5 w-4 h-4 rounded-full bg-[#0C0A09] text-white flex items-center justify-center text-[10px]">
+                                    <Icon icon="ph:check-bold" className="w-2.5 h-2.5" />
+                                  </span>
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* API CONNECTIONS */}
+                      <div className="space-y-3">
+                        <div className="text-[10px] font-bold text-[#78716C] uppercase tracking-[0.08em] font-sans">
+                          API CONNECTIONS
+                        </div>
+                        <div className="grid grid-cols-2 gap-3">
+                          {[
+                            { id: 'API', label: 'API', icon: 'ph:code' },
+                          ].map((item) => {
+                            const isSelected = selectedNode.interfaceType === item.id;
+                            return (
+                              <button
+                                key={item.id}
+                                onClick={() => {
+                                  setNodes((prev) =>
+                                    prev.map((n) =>
+                                      n.id === selectedNode.id ? { ...n, interfaceType: item.id } : n
+                                    )
+                                  );
+                                  triggerToast(`Selected interface type: ${item.label}`);
+                                }}
+                                className={`bg-white border rounded-2xl p-5 flex flex-col items-center justify-center text-center cursor-pointer transition-all hover:shadow-md relative group ${
+                                  isSelected
+                                    ? 'border-2 border-[#0C0A09] shadow-2xs bg-[#FAFAFA]'
+                                    : 'border-[#D6D3D1] hover:border-[#0C0A09]'
+                                }`}
+                              >
+                                <div className="w-14 h-14 rounded-2xl bg-[#F5F5F4] border border-[#E7E5E4] flex items-center justify-center mb-3 group-hover:scale-105 transition-transform shrink-0">
+                                  <Icon icon={item.icon} className="w-7 h-7 text-[#292524]" />
+                                </div>
+                                <span className="font-sans font-bold text-xs md:text-sm text-[#0C0A09] leading-snug">
+                                  {item.label}
+                                </span>
+                                {isSelected && (
+                                  <span className="absolute top-2.5 right-2.5 w-4 h-4 rounded-full bg-[#0C0A09] text-white flex items-center justify-center text-[10px]">
+                                    <Icon icon="ph:check-bold" className="w-2.5 h-2.5" />
+                                  </span>
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* DEPRECATED INTERFACES */}
+                      <div className="space-y-3">
+                        <div className="text-[10px] font-bold text-[#78716C] uppercase tracking-[0.08em] font-sans">
+                          DEPRECATED INTERFACES
+                        </div>
+                        <div className="grid grid-cols-2 gap-3">
+                          {[
+                            { id: 'Slack App', label: 'Slack App', icon: 'ph:chats-circle' },
+                            { id: 'Microsoft Teams', label: 'Microsoft Teams', icon: 'logos:microsoft-teams' },
+                          ].map((item) => {
+                            const isSelected = selectedNode.interfaceType === item.id;
+                            return (
+                              <button
+                                key={item.id}
+                                onClick={() => {
+                                  setNodes((prev) =>
+                                    prev.map((n) =>
+                                      n.id === selectedNode.id ? { ...n, interfaceType: item.id } : n
+                                    )
+                                  );
+                                  triggerToast(`Selected interface type: ${item.label}`);
+                                }}
+                                className={`bg-white border rounded-2xl p-5 flex flex-col items-center justify-center text-center cursor-pointer transition-all hover:shadow-md relative group ${
+                                  isSelected
+                                    ? 'border-2 border-[#0C0A09] shadow-2xs bg-[#FAFAFA]'
+                                    : 'border-[#D6D3D1] hover:border-[#0C0A09]'
+                                }`}
+                              >
+                                <div className="w-14 h-14 rounded-2xl bg-[#F5F5F4] border border-[#E7E5E4] flex items-center justify-center mb-3 group-hover:scale-105 transition-transform shrink-0">
+                                  <Icon icon={item.icon} className="w-7 h-7 text-[#292524]" />
+                                </div>
+                                <span className="font-sans font-bold text-xs md:text-sm text-[#0C0A09] leading-snug">
+                                  {item.label}
+                                </span>
+                                {isSelected && (
+                                  <span className="absolute top-2.5 right-2.5 w-4 h-4 rounded-full bg-[#0C0A09] text-white flex items-center justify-center text-[10px]">
+                                    <Icon icon="ph:check-bold" className="w-2.5 h-2.5" />
+                                  </span>
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
                       </div>
                     </div>
                   )}

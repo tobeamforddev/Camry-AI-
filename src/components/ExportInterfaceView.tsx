@@ -746,17 +746,17 @@ export const ExportInterfaceView: React.FC = () => {
             </div>
           </div>
         ) : (
-          /* DEFAULT SELECT AN INTERFACE TYPE MATCHING SCREENSHOT 4 */
-          <div className="space-y-6">
-            <h3 className="font-poppins text-sm font-bold text-gray-900">Select an interface type</h3>
+          /* DEFAULT SELECT AN INTERFACE TYPE MATCHING SCREENSHOT */
+          <div className="space-y-6 font-sans">
+            <h3 className="font-sans text-[#0C0A09] text-base md:text-lg font-bold tracking-tight">Select an interface type</h3>
 
             {/* User Interfaces Category */}
             <div className="space-y-3">
-              <div className="text-[10px] font-bold tracking-wider text-gray-400 uppercase font-poppins">
-                User Interfaces
+              <div className="text-[10px] font-bold text-[#78716C] uppercase tracking-[0.08em] font-sans">
+                USER INTERFACES
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-2 gap-3">
                 {interfaceOptions
                   .filter((opt) => opt.category === 'user')
                   .map((opt) => {
@@ -767,16 +767,21 @@ export const ExportInterfaceView: React.FC = () => {
                       <button
                         key={opt.id}
                         onClick={() => setSelectedInterface(opt.id)}
-                        className={`p-3.5 rounded-2xl border transition-all text-center flex flex-col items-center justify-center gap-2 cursor-pointer ${
+                        className={`bg-white border rounded-2xl p-5 flex flex-col items-center justify-center text-center cursor-pointer transition-all hover:shadow-md relative group ${
                           isSelected
-                            ? 'bg-gray-100 border-gray-400 text-gray-900 shadow-xs font-bold scale-[1.02]'
-                            : 'bg-white hover:bg-gray-50 border-gray-200 text-gray-700 hover:border-gray-300'
+                            ? 'border-2 border-[#0C0A09] shadow-2xs bg-[#FAFAFA]'
+                            : 'border-[#D6D3D1] hover:border-[#0C0A09]'
                         }`}
                       >
-                        <div className="w-9 h-9 rounded-xl bg-gray-50 border border-gray-200/80 flex items-center justify-center p-2 text-gray-800">
-                          <IconComp className="w-5 h-5" />
+                        <div className="w-14 h-14 rounded-2xl bg-[#F5F5F4] border border-[#E7E5E4] flex items-center justify-center mb-3 group-hover:scale-105 transition-transform shrink-0 text-[#292524]">
+                          <IconComp className="w-7 h-7" />
                         </div>
-                        <span className="font-poppins text-xs font-semibold">{opt.label}</span>
+                        <span className="font-sans text-xs md:text-sm font-bold text-[#0C0A09] leading-snug">{opt.label}</span>
+                        {isSelected && (
+                          <span className="absolute top-2.5 right-2.5 w-4 h-4 rounded-full bg-[#0C0A09] text-white flex items-center justify-center text-[10px]">
+                            <Icon icon="ph:check-bold" className="w-2.5 h-2.5" />
+                          </span>
+                        )}
                       </button>
                     );
                   })}
@@ -785,11 +790,11 @@ export const ExportInterfaceView: React.FC = () => {
 
             {/* API Connections Category */}
             <div className="space-y-3">
-              <div className="text-[10px] font-bold tracking-wider text-gray-400 uppercase font-poppins">
-                API Connections
+              <div className="text-[10px] font-bold text-[#78716C] uppercase tracking-[0.08em] font-sans">
+                API CONNECTIONS
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-2 gap-3">
                 {interfaceOptions
                   .filter((opt) => opt.category === 'api')
                   .map((opt) => {
@@ -800,16 +805,21 @@ export const ExportInterfaceView: React.FC = () => {
                       <button
                         key={opt.id}
                         onClick={() => setSelectedInterface(opt.id)}
-                        className={`p-3.5 rounded-2xl border transition-all text-center flex flex-col items-center justify-center gap-2 cursor-pointer ${
+                        className={`bg-white border rounded-2xl p-5 flex flex-col items-center justify-center text-center cursor-pointer transition-all hover:shadow-md relative group ${
                           isSelected
-                            ? 'bg-gray-100 border-gray-400 text-gray-900 shadow-xs font-bold scale-[1.02]'
-                            : 'bg-white hover:bg-gray-50 border-gray-200 text-gray-700 hover:border-gray-300'
+                            ? 'border-2 border-[#0C0A09] shadow-2xs bg-[#FAFAFA]'
+                            : 'border-[#D6D3D1] hover:border-[#0C0A09]'
                         }`}
                       >
-                        <div className="w-9 h-9 rounded-xl bg-gray-50 border border-gray-200/80 flex items-center justify-center p-2 text-gray-800">
-                          <IconComp className="w-5 h-5" />
+                        <div className="w-14 h-14 rounded-2xl bg-[#F5F5F4] border border-[#E7E5E4] flex items-center justify-center mb-3 group-hover:scale-105 transition-transform shrink-0 text-[#292524]">
+                          <IconComp className="w-7 h-7" />
                         </div>
-                        <span className="font-poppins text-xs font-semibold">{opt.label}</span>
+                        <span className="font-sans text-xs md:text-sm font-bold text-[#0C0A09] leading-snug">{opt.label}</span>
+                        {isSelected && (
+                          <span className="absolute top-2.5 right-2.5 w-4 h-4 rounded-full bg-[#0C0A09] text-white flex items-center justify-center text-[10px]">
+                            <Icon icon="ph:check-bold" className="w-2.5 h-2.5" />
+                          </span>
+                        )}
                       </button>
                     );
                   })}
@@ -818,11 +828,11 @@ export const ExportInterfaceView: React.FC = () => {
 
             {/* Deprecated Interfaces Category */}
             <div className="space-y-3">
-              <div className="text-[10px] font-bold tracking-wider text-gray-400 uppercase font-poppins">
-                Deprecated Interfaces
+              <div className="text-[10px] font-bold text-[#78716C] uppercase tracking-[0.08em] font-sans">
+                DEPRECATED INTERFACES
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-2 gap-3">
                 {interfaceOptions
                   .filter((opt) => opt.category === 'deprecated')
                   .map((opt) => {
@@ -832,20 +842,25 @@ export const ExportInterfaceView: React.FC = () => {
                       <button
                         key={opt.id}
                         onClick={() => setSelectedInterface(opt.id)}
-                        className={`p-3.5 rounded-2xl border transition-all text-center flex flex-col items-center justify-center gap-2 cursor-pointer opacity-80 hover:opacity-100 ${
+                        className={`bg-white border rounded-2xl p-5 flex flex-col items-center justify-center text-center cursor-pointer transition-all hover:shadow-md relative group ${
                           isSelected
-                            ? 'bg-gray-100 border-gray-400 text-gray-900 shadow-xs font-bold'
-                            : 'bg-white hover:bg-gray-50 border-gray-200 text-gray-700 hover:border-gray-300'
+                            ? 'border-2 border-[#0C0A09] shadow-2xs bg-[#FAFAFA]'
+                            : 'border-[#D6D3D1] hover:border-[#0C0A09]'
                         }`}
                       >
-                        <div className="w-9 h-9 rounded-xl bg-gray-50 border border-gray-200/80 flex items-center justify-center p-2">
+                        <div className="w-14 h-14 rounded-2xl bg-[#F5F5F4] border border-[#E7E5E4] flex items-center justify-center mb-3 group-hover:scale-105 transition-transform shrink-0 text-[#292524]">
                           {opt.logo ? (
-                            <Icon icon={opt.logo} className="w-5 h-5" />
+                            <Icon icon={opt.logo} className="w-7 h-7" />
                           ) : (
-                            <MessageCircle className="w-5 h-5 text-gray-700" />
+                            <MessageCircle className="w-7 h-7 text-[#292524]" />
                           )}
                         </div>
-                        <span className="font-poppins text-xs font-semibold">{opt.label}</span>
+                        <span className="font-sans text-xs md:text-sm font-bold text-[#0C0A09] leading-snug">{opt.label}</span>
+                        {isSelected && (
+                          <span className="absolute top-2.5 right-2.5 w-4 h-4 rounded-full bg-[#0C0A09] text-white flex items-center justify-center text-[10px]">
+                            <Icon icon="ph:check-bold" className="w-2.5 h-2.5" />
+                          </span>
+                        )}
                       </button>
                     );
                   })}

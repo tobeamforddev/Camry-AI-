@@ -281,20 +281,32 @@ export const ModelStudioPage: React.FC<ModelStudioPageProps> = ({ modelTitle, on
     }
   };
 
-  // Step clicking handler
+  // Step clicking handler - auto-creates node if missing
   const handleStepClick = (index: number) => {
     const step = steps[index];
+    if (!step) return;
+
     if (isGuidedMode) {
       const maxUnlockedIdx = completedSteps.length;
       if (index > maxUnlockedIdx) {
-        triggerToast(`Complete preceding steps to unlock Step ${index + 1}: ${step.label}`);
+        triggerToast(`Step ${index + 1} locked: Complete Step ${maxUnlockedIdx + 1} first.`);
         return;
       }
     }
+
+    // Auto-create/enable node if it doesn't exist yet
+    if (step.id === 'preprocess' && !hasPreprocess) {
+      setHasPreprocess(true);
+      triggerToast('Preprocess node created & connected!');
+    } else if (step.id === 'compare' && !hasCompare) {
+      setHasCompare(true);
+      triggerToast('Compare node created & connected!');
+    }
+
     setCurrentStepIndex(index);
     setSelectedNodeId(step.nodeId);
-    panToNode(step.nodeId);
-    triggerToast(`Focussed Step: ${step.label}`);
+    setTimeout(() => panToNode(step.nodeId), 60);
+    triggerToast(`Active Step ${index + 1}: ${step.label}`);
   };
 
   // Check if current step is fully validated to move forward
@@ -519,18 +531,20 @@ Recommendation: Proceed with conditional underwriting approval pending debt-serv
             </button>
           </div>
 
-          <div className="flex items-center bg-[#F5F5F4] p-0.5 rounded-md border border-[#D6D3D1] font-sans text-xs font-semibold">
+          {/* Segmented Control: Guided | Freeform (32px height, gray-100 track) */}
+          <div className="flex items-center bg-[#E7E5E4] p-0.5 rounded-md border border-[#D6D3D1] font-sans text-xs font-semibold h-8">
             <button
               onClick={() => {
                 setIsGuidedMode(true);
                 triggerToast('Guided Mode Enabled: pipeline stages gated & synchronized.');
               }}
-              className={`flex items-center gap-1.5 px-3 py-1 rounded-sm transition-all cursor-pointer ${
-                isGuidedMode ? 'bg-white text-[#0C0A09] shadow-2xs font-semibold' : 'text-[#57534E] hover:text-[#0C0A09]'
+              className={`flex items-center gap-1.5 px-3 py-1 h-7 rounded-sm transition-all cursor-pointer ${
+                isGuidedMode
+                  ? 'bg-[#0C0A09] text-white shadow-2xs font-semibold'
+                  : 'text-[#57534E] hover:text-[#0C0A09] bg-transparent'
               }`}
-              title="Align canvas interactions to structured linear pipeline steps"
+              title="Guided Mode: structured linear pipeline steps with step gating"
             >
-              <Icon icon="ph:navigation-arrow" className="w-3.5 h-3.5" />
               <span>Guided</span>
             </button>
             <button
@@ -538,15 +552,36 @@ Recommendation: Proceed with conditional underwriting approval pending debt-serv
                 setIsGuidedMode(false);
                 triggerToast('Freeform Mode Enabled: pipeline stages fully unlocked.');
               }}
-              className={`flex items-center gap-1.5 px-3 py-1 rounded-sm transition-all cursor-pointer ${
-                !isGuidedMode ? 'bg-white text-[#0C0A09] shadow-2xs font-semibold' : 'text-[#57534E] hover:text-[#0C0A09]'
+              className={`flex items-center gap-1.5 px-3 py-1 h-7 rounded-sm transition-all cursor-pointer ${
+                !isGuidedMode
+                  ? 'bg-[#0C0A09] text-white shadow-2xs font-semibold'
+                  : 'text-[#57534E] hover:text-[#0C0A09] bg-transparent'
               }`}
-              title="Unlock free exploratory stage building without gating constraints"
+              title="Freeform Mode: edit any node in any order without step gating"
             >
-              <Icon icon="ph:hand-eye" className="w-3.5 h-3.5" />
               <span>Freeform</span>
             </button>
           </div>
+
+          {/* Auto-Align button */}
+          <button
+            onClick={() => {
+              setNodes((prev) =>
+                prev.map((n, idx) => ({
+                  ...n,
+                  x: 60 + idx * 310,
+                  y: idx % 2 === 0 ? 160 : 200,
+                }))
+              );
+              setPan({ x: 80, y: 140 });
+              triggerToast('Canvas nodes auto-aligned!');
+            }}
+            className="h-8 px-2.5 bg-white border border-[#D6D3D1] hover:bg-[#F5F5F4] text-[#57534E] hover:text-[#0C0A09] rounded-md text-xs font-semibold font-sans transition-all cursor-pointer flex items-center gap-1.5 shadow-2xs"
+            title="Auto-align canvas nodes layout"
+          >
+            <Icon icon="ph:magic-wand" className="w-3.5 h-3.5 text-[#57534E]" />
+            <span>Auto-Align</span>
+          </button>
         </div>
 
         {/* Right: Actions */}
@@ -573,22 +608,26 @@ Recommendation: Proceed with conditional underwriting approval pending debt-serv
       {viewMode === 'canvas' && (
         <div className="h-14 bg-white border-b border-[#D6D3D1] px-6 flex items-center justify-between shrink-0 relative z-20 select-none">
           {/* Left side running count in IBM Plex Mono */}
-          <div className="flex items-center min-w-[120px]">
+          <div className="w-36 flex items-center shrink-0">
             <span className="font-mono text-xs text-[#57534E] font-medium select-none">
               Step {String(currentStepIndex + 1).padStart(2, '0')} of {String(steps.length).padStart(2, '0')}
             </span>
           </div>
 
           {/* Center progress track */}
-          <div className="flex-1 max-w-4xl mx-auto flex items-center justify-between relative px-6 md:px-12">
-            {/* Background line */}
-            <div className="absolute left-6 md:left-12 right-6 md:right-12 top-1/2 -translate-y-1/2 h-[2px] bg-[#E7E5E4] -z-10" />
+          <div className="flex-1 max-w-3xl mx-auto relative flex items-center justify-between h-full px-4">
+            {/* Background line connecting badge centers */}
+            <div className="absolute left-6 right-6 top-[20px] h-[2px] bg-[#E7E5E4] z-0" />
 
             {/* Active progress fill */}
             <div
-              className="absolute left-6 md:left-12 top-1/2 -translate-y-1/2 h-[2px] bg-[#0C0A09] -z-10 transition-all duration-300"
+              className="absolute left-6 top-[20px] h-[2px] bg-[#0C0A09] z-0 transition-all duration-300"
               style={{
-                width: `${steps.length > 1 ? (Math.min(completedSteps.length, steps.length - 1) / (steps.length - 1)) * 100 : 0}%`,
+                width: `calc((100% - 48px) * ${
+                  steps.length > 1
+                    ? Math.min(completedSteps.length, steps.length - 1) / (steps.length - 1)
+                    : 0
+                })`,
               }}
             />
 
@@ -597,57 +636,54 @@ Recommendation: Proceed with conditional underwriting approval pending debt-serv
               const isCurrent = currentStepIndex === idx;
 
               return (
-                <div key={step.id} className="flex flex-col items-center relative group">
-                  <button
-                    onClick={() => handleStepClick(idx)}
-                    className="focus:outline-none cursor-pointer"
+                <div
+                  key={step.id}
+                  onClick={() => handleStepClick(idx)}
+                  className="relative z-10 flex flex-col items-center cursor-pointer group"
+                >
+                  {/* Badge */}
+                  <div
+                    className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-mono transition-all duration-200 border ${
+                      isCurrent
+                        ? 'bg-[#0C0A09] border-[#0C0A09] text-white font-bold scale-105 ring-2 ring-offset-2 ring-[#0C0A09]/20'
+                        : isCompleted
+                        ? 'bg-[#0C0A09] border-[#0C0A09] text-white'
+                        : 'bg-white border-[#D6D3D1] text-[#78716C] group-hover:border-[#A8A29E]'
+                    }`}
                   >
-                    {/* Badge */}
-                    <div
-                      className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-mono transition-all duration-200 border ${
-                        isCurrent
-                          ? 'bg-[#0C0A09] border-[#0C0A09] text-white font-bold scale-110 ring-2 ring-offset-2 ring-[#0C0A09]/30'
-                          : isCompleted
-                          ? 'bg-[#0C0A09] border-[#0C0A09] text-white'
-                          : 'bg-white border-[#D6D3D1] text-[#78716C] hover:border-[#A8A29E]'
-                      }`}
-                    >
-                      {isCompleted ? (
-                        <Icon icon="ph:check-bold" className="w-3 h-3 text-white" />
-                      ) : (
-                        <span>{idx + 1}</span>
-                      )}
-                    </div>
-                  </button>
+                    {isCompleted ? (
+                      <Icon icon="ph:check-bold" className="w-3 h-3 text-white" />
+                    ) : (
+                      <span>{idx + 1}</span>
+                    )}
+                  </div>
 
                   {/* Label (eyebrow style: 10px uppercase, +0.08em) */}
                   <span
-                    onClick={() => handleStepClick(idx)}
-                    className={`absolute -bottom-6 whitespace-nowrap text-[9px] uppercase tracking-wider font-semibold font-sans transition-colors cursor-pointer ${
+                    className={`mt-1 whitespace-nowrap text-[10px] uppercase tracking-[0.08em] font-semibold font-sans transition-colors ${
                       isCurrent
                         ? 'text-[#0C0A09] font-bold'
                         : isCompleted
                         ? 'text-[#57534E]'
-                        : 'text-[#78716C] hover:text-[#0C0A09]'
+                        : 'text-[#78716C] group-hover:text-[#0C0A09]'
                     }`}
                   >
                     {step.label}
                   </span>
 
-                  {/* Interactive Dynamic Optional Step insert affordance on hover */}
+                  {/* Interactive Dynamic Optional Step insert affordance on hover over connector segment */}
                   {idx < steps.length - 1 && (
-                    <div className="absolute top-1/2 -translate-y-1/2 -right-[50px] md:-right-[80px] z-30 opacity-0 group-hover:opacity-100 transition-opacity duration-200 hidden lg:block">
+                    <div className="absolute top-[3px] left-[calc(50%+18px)] z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-200 hidden lg:block pointer-events-auto">
                       {step.id === 'dataset' && !hasPreprocess && (
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
                             handleInsertPreprocess();
                           }}
-                          className="bg-white border border-[#D6D3D1] hover:border-[#0C0A09] px-2 py-0.5 rounded-sm text-[8px] text-[#292524] uppercase font-bold tracking-wider font-sans shadow-xs flex items-center gap-1 cursor-pointer transition-all hover:scale-105"
-                          title="Click to insert Preprocess node"
+                          className="w-4 h-4 rounded-full bg-white border border-[#D6D3D1] hover:border-[#0C0A09] text-[#78716C] hover:text-[#0C0A09] shadow-2xs flex items-center justify-center cursor-pointer transition-all hover:scale-110"
+                          title="Insert Preprocess step"
                         >
-                          <Icon icon="ph:plus-bold" className="w-2.5 h-2.5 text-[#B45309]" />
-                          <span>+ Prep</span>
+                          <Icon icon="ph:plus" className="w-3 h-3" />
                         </button>
                       )}
                       {step.id === 'train' && !hasCompare && (
@@ -656,11 +692,10 @@ Recommendation: Proceed with conditional underwriting approval pending debt-serv
                             e.stopPropagation();
                             handleInsertCompare();
                           }}
-                          className="bg-white border border-[#D6D3D1] hover:border-[#0C0A09] px-2 py-0.5 rounded-sm text-[8px] text-[#292524] uppercase font-bold tracking-wider font-sans shadow-xs flex items-center gap-1 cursor-pointer transition-all hover:scale-105"
-                          title="Click to insert Compare node"
+                          className="w-4 h-4 rounded-full bg-white border border-[#D6D3D1] hover:border-[#0C0A09] text-[#78716C] hover:text-[#0C0A09] shadow-2xs flex items-center justify-center cursor-pointer transition-all hover:scale-110"
+                          title="Insert Compare step"
                         >
-                          <Icon icon="ph:plus-bold" className="w-2.5 h-2.5 text-[#B45309]" />
-                          <span>+ Compare</span>
+                          <Icon icon="ph:plus" className="w-3 h-3" />
                         </button>
                       )}
                     </div>
@@ -671,7 +706,7 @@ Recommendation: Proceed with conditional underwriting approval pending debt-serv
           </div>
 
           {/* Right side options or indicators */}
-          <div className="flex items-center gap-2 min-w-[120px] justify-end">
+          <div className="w-36 flex items-center gap-2 justify-end shrink-0">
             {hasPreprocess && (
               <span className="text-[9px] bg-[#F5F5F4] border border-[#D6D3D1] text-[#292524] font-semibold px-1.5 py-0.5 rounded-sm uppercase tracking-wider font-sans">
                 Prep
